@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CryptoPro Demo - Class Project</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        body { background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%); min-height: 100vh; color: white; font-family: 'Segoe UI', sans-serif; }
+    </style>
+</head>
+<body class="font-sans">
+
+<!-- Login Screen -->
+<div id="loginScreen" class="flex items-center justify-center min-h-screen">
+    <div class="bg-slate-800 p-10 rounded-2xl shadow-2xl w-full max-w-md">
+        <h1 class="text-3xl font-bold text-center mb-8 text-yellow-400">CryptoPro Demo</h1>
+        <input type="text" id="username" placeholder="Username (any)" class="w-full p-4 mb-4 rounded-lg bg-slate-700 text-white">
+        <input type="password" id="password" placeholder="Password" class="w-full p-4 mb-6 rounded-lg bg-slate-700 text-white">
+        <button onclick="login()" class="w-full bg-yellow-500 hover:bg-yellow-600 text-black font-bold py-4 rounded-lg transition">
+            Login
+        </button>
+        <p class="text-center mt-4 text-sm text-gray-400">Password: Trader37</p>
+    </div>
+</div>
+
+<!-- Dashboard -->
+<div id="dashboard" class="hidden min-h-screen">
+    <div class="bg-slate-900 p-6 shadow-lg">
+        <div class="max-w-6xl mx-auto flex justify-between items-center">
+            <h1 class="text-2xl font-bold">Welcome, <span id="userDisplay">Trader</span>!</h1>
+            <button onclick="logout()" class="text-red-400 hover:text-red-300">Logout</button>
+        </div>
+    </div>
+
+    <div class="max-w-6xl mx-auto mt-8 px-4">
+        <!-- Balance Card -->
+        <div id="balanceCard" class="bg-gradient-to-r from-yellow-600 to-yellow-500 rounded-2xl p-8 text-center mb-10">
+            <p class="text-lg opacity-90">Total Portfolio Balance</p>
+            <h2 id="balanceAmount" class="text-5xl font-bold mt-2">$50,000.00</h2>
+            <p id="balanceStatus" class="mt-2">Available for trading</p>
+        </div>
+
+        <!-- Prices Grid -->
+        <div id="prices" class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-10"></div>
+
+        <!-- Action Buttons -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <button onclick="startInvesting()" class="bg-green-600 hover:bg-green-700 text-white font-bold py-8 rounded-2xl text-xl transition shadow-lg">
+                <i class="fas fa-plus-circle mr-3"></i>Start Investing
+            </button>
+            <button onclick="withdraw()" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-8 rounded-2xl text-xl transition shadow-lg">
+                <i class="fas fa-money-bill-wave mr-3"></i>Withdraw Funds
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Success Modal -->
+<div id="successModal" class="hidden fixed inset-0 bg-black bg-opacity-80 flex items-center justify-center z-50">
+    <div class="bg-gradient-to-br from-green-600 to-green-800 p-12 rounded-2xl text-center max-w-md animate-bounce">
+        <i class="fas fa-check-circle text-8xl mb-6 text-white"></i>
+        <h2 class="text-4xl font-bold mb-4">Success!</h2>
+        <p class="text-2xl">Your withdrawal is being processed</p>
+        <p class="mt-4 text-lg opacity-90">Funds will arrive in 24-48 hours</p>
+        <button onclick="closeSuccessModal()" class="mt-10 bg-white text-green-700 font-bold py-4 px-10 rounded-xl text-lg">
+            OK
+        </button>
+    </div>
+</div>
+
+<script>
+// Check if withdrawal has been processed this session
+let withdrawalProcessed = localStorage.getItem('withdrawalProcessed') === 'true';
+
+function login() {
+    const pass = document.getElementById('password').value;
+    const user = document.getElementById('username').value || 'Trader';
+    
+    if (pass === 'Trader37') {
+        document.getElementById('userDisplay').textContent = user;
+        document.getElementById('loginScreen').classList.add('hidden');
+        document.getElementById('dashboard').classList.remove('hidden');
+        
+        // Restore balance state
+        if (withdrawalProcessed) {
+            updateBalanceToZero();
+        }
+        loadPrices();
+    } else {
+        alert('Wrong password! Use: Trader37');
+    }
+}
+
+function logout() {
+    document.getElementById('loginScreen').classList.remove('hidden');
+    document.getElementById('dashboard').classList.add('hidden');
+    document.getElementById('password').value = '';
+}
+
+function startInvesting() {
+    alert('Demo mode: In a real app, this would show deposit options.');
+}
+
+function withdraw() {
+    const key = prompt('Enter security key to withdraw all funds:');
+    if (key === 'bc1q9k37s9g8x7ah4p9yx0rmh2j3u0qv9z2p4l3k5') {
+        // Mark withdrawal as processed
+        localStorage.setItem('withdrawalProcessed', 'true');
+        withdrawalProcessed = true;
+        
+        // Show success modal
+        document.getElementById('successModal').classList.remove('hidden');
+    } else {
+        alert('Incorrect key. Access denied.');
+    }
+}
+
+function closeSuccessModal() {
+    document.getElementById('successModal').classList.add('hidden');
+    updateBalanceToZero();  // Hide balance right after "success"
+}
+
+function updateBalanceToZero() {
+    document.getElementById('balanceAmount').textContent = '$0.00';
+    document.getElementById('balanceCard').classList.remove('from-yellow-600', 'to-yellow-500');
+    document.getElementById('balanceCard').classList.add('from-gray-700', 'to-gray-800');
+    document.getElementById('balanceStatus').textContent = 'Withdrawal in progress...';
+}
+
+// Reset balance on full logout (optional - remove if you want it permanent)
+window.addEventListener('beforeunload', () => {
+    // Remove this line if you want $0 to stay forever
+    // localStorage.removeItem('withdrawalProcessed');
+});
+
+// Load prices
+async function loadPrices() {
+    const coins = ['bitcoin','ethereum','tether','binancecoin','solana','ripple'];
+    const pricesDiv = document.getElementById('prices');
+    pricesDiv.innerHTML = '<p class="text-center col-span-3 text-yellow-400">Loading live prices...</p>';
+
+    try {
+        const ids = coins.join(',');
+        const res = await fetch(`https://api.coingecko.com/api/v3/simple/price?ids=${ids}&vs_currencies=usd&include_24hr_change=true`);
+        const data = await res.json();
+
+        const coinInfo = {
+            bitcoin: {name:'Bitcoin', sym:'BTC', icon:'₿'},
+            ethereum: {name:'Ethereum', sym:'ETH', icon:'Ξ'},
+            tether: {name:'Tether', sym:'USDT', icon:'₮'},
+            binancecoin: {name:'BNB', sym:'BNB', icon:'BNB'},
+            solana: {name:'Solana', sym:'SOL', icon:'S'},
+            ripple: {name:'XRP', sym:'XRP', icon:'XRP'}
+        };
+
+        pricesDiv.innerHTML = Object.keys(data).map(id => {
+            const p = data[id];
+            const change = p.usd_24h_change.toFixed(2);
+            const color = change >= 0 ? 'text-green-400' : 'text-red-400';
+            return `
+                <div class="bg-slate-800 rounded-2xl p-6 text-center hover:scale-105 transition">
+                    <div class="text-5xl mb-3">${coinInfo[id].icon}</div>
+                    <h3 class="text-xl font-bold">${coinInfo[id].name}</h3>
+                    <p class="text-3xl font-bold mt-4">$${p.usd.toLocaleString()}</p>
+                    <p class="${color} mt-3 text-lg">${change > 0 ? '↑' : '↓'} ${Math.abs(change)}% (24h)</p>
+                </div>`;
+        }).join('');
+    } catch(e) {
+        pricesDiv.innerHTML = '<p class="text-center col-span-3 text-red-400">Prices unavailable (no internet)</p>';
+    }
+}
+</script>
+
+</body>
+</html>
